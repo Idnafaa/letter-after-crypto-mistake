@@ -1,29 +1,47 @@
-"""Write a short letter for a friend after a first crypto mistake."""
+"""Emit the letter entered for the first-crypto-mistake bounty."""
 
 import os
 from pathlib import Path
 
 
-LETTER = """Hey,
+PARAGRAPHS = (
+    "Hey,",
+    (
+        "I know that hollow, sick feeling of refreshing the explorer and "
+        "hoping a wrong-network transfer will undo itself. I bargained with "
+        "that screen too, long after it had decided. It doesn't make you "
+        "stupid or careless — just new at something that gives no second "
+        "chances."
+    ),
+    (
+        "The one lesson I kept: if a click can't be undone, make it boring. "
+        "Pause, read the network and address aloud, and send a tiny test "
+        "first."
+    ),
+    (
+        "No need to bounce back tonight or pretend it doesn't hurt. When "
+        "you're ready, we'll make the next transfer together, slowly, "
+        "checking each step. I'm still in your corner."
+    ),
+)
 
-I know that sick, hollow feeling: refreshing the explorer, hoping a wrong-network transfer will somehow undo itself. I did the same, bargaining with a screen that had already decided. It doesn't make you careless or stupid. It makes you new at something unforgiving.
 
-Here's the one lesson I kept from mine: when a click can't be undone, make it boring. Pause, read the network and address out loud, and send a tiny test first.
-
-You don't have to bounce back tonight, or pretend it doesn't hurt. When you're ready, we'll do the next transfer together, slowly, one checked step at a time. I'm still in your corner.
-"""
+def render_letter() -> str:
+    return "\n\n".join(PARAGRAPHS) + "\n"
 
 
-def output_directory() -> Path:
-    """Return the harness output directory, with local fallbacks."""
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUTPUT_DIR")
-    return Path(configured) if configured else Path("/output")
+def resolve_output_dir() -> Path:
+    for variable in ("MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"):
+        value = os.environ.get(variable)
+        if value:
+            return Path(value)
+    return Path("/output")
 
 
 def main() -> None:
-    destination = output_directory()
-    destination.mkdir(parents=True, exist_ok=True)
-    (destination / "entry.txt").write_text(LETTER, encoding="utf-8")
+    target_dir = resolve_output_dir()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    (target_dir / "entry.txt").write_text(render_letter(), encoding="utf-8")
 
 
 if __name__ == "__main__":
